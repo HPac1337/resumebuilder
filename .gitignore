@@ -4,5 +4,7 @@ output/
 __pycache__/
 *.pyc
 *.pyo
-*.docx
 *.pdf
+# Exclude personal resumes but include the template
+*.docx
+!resume_template.docx
