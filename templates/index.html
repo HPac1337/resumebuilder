@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Resume Tailor</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .card {
+      background: #1a1d27;
+      border: 1px solid #2d3148;
+      border-radius: 12px;
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 760px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      color: #f8fafc;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #64748b;
+      margin-bottom: 2rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.5rem;
+    }
+
+    textarea {
+      width: 100%;
+      height: 320px;
+      background: #0f1117;
+      border: 1px solid #2d3148;
+      border-radius: 8px;
+      color: #e2e8f0;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      padding: 1rem;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus { border-color: #6366f1; }
+    textarea::placeholder { color: #3d4460; }
+
+    button {
+      margin-top: 1.25rem;
+      width: 100%;
+      padding: 0.85rem;
+      background: #6366f1;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s, opacity 0.2s;
+    }
+
+    button:hover:not(:disabled) { background: #4f46e5; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    #status {
+      margin-top: 1.25rem;
+      padding: 1rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    #status.loading {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: #1e2235;
+      border: 1px solid #2d3148;
+      color: #94a3b8;
+    }
+
+    #status.score-pass {
+      display: block;
+      background: #0d2b1f;
+      border: 1px solid #16a34a;
+      color: #e2e8f0;
+    }
+
+    #status.score-fail {
+      display: block;
+      background: #2b1a0d;
+      border: 1px solid #d97706;
+      color: #e2e8f0;
+    }
+
+    #status.success {
+      display: block;
+      background: #0d2b1f;
+      border: 1px solid #16a34a;
+      color: #4ade80;
+      overflow: hidden;
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 0.75rem;
+    }
+
+    #status.error {
+      display: block;
+      background: #2b0d0d;
+      border: 1px solid #dc2626;
+      color: #f87171;
+    }
+
+    .score-display {
+      display: flex;
+      align-items: baseline;
+      gap: 0.4rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .score-number {
+      font-size: 2.5rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .score-pass .score-number { color: #4ade80; }
+    .score-fail .score-number { color: #fbbf24; }
+
+    .score-denom {
+      font-size: 1rem;
+      color: #64748b;
+    }
+
+    .score-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.5rem;
+    }
+
+    .score-pass .score-label { color: #4ade80; }
+    .score-fail .score-label { color: #fbbf24; }
+
+    .score-summary {
+      font-size: 0.9rem;
+      color: #94a3b8;
+      line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+
+    .tailor-btn {
+      display: inline-block;
+      margin-top: 0;
+      width: auto;
+      padding: 0.6rem 1.4rem;
+      background: #16a34a;
+      font-size: 0.95rem;
+    }
+
+    .tailor-btn:hover:not(:disabled) { background: #15803d; }
+
+    .reset-btn {
+      display: inline-block;
+      margin-top: 0;
+      margin-left: 0.75rem;
+      width: auto;
+      padding: 0.6rem 1.4rem;
+      background: #334155;
+      font-size: 0.95rem;
+    }
+
+    .reset-btn:hover:not(:disabled) { background: #475569; }
+
+    .score-comparison {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      padding: 0.75rem 1rem;
+      background: #0f1117;
+      border-radius: 8px;
+    }
+
+    .score-col {
+      text-align: center;
+      flex: 1;
+    }
+
+    .score-col .label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #64748b;
+      margin-bottom: 0.25rem;
+    }
+
+    .score-col .val {
+      font-size: 1.8rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .score-col.original .val { color: #94a3b8; }
+    .score-col.tailored .val { color: #4ade80; }
+    .score-col.tailored.warn .val { color: #fbbf24; }
+
+    .score-arrow {
+      font-size: 1.4rem;
+      color: #4ade80;
+    }
+
+    .score-arrow.warn { color: #fbbf24; }
+
+    .improvement-note {
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px;
+    }
+
+    .improvement-note.good {
+      background: #0d2b1f;
+      color: #4ade80;
+    }
+
+    .improvement-note.warn {
+      background: #2b1a0d;
+      color: #fbbf24;
+    }
+
+    .download-link {
+      display: inline-block;
+      margin-top: 0.6rem;
+      padding: 0.5rem 1rem;
+      background: #16a34a;
+      color: #fff;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: background 0.2s;
+    }
+
+    .download-link:hover { background: #15803d; }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid #2d3148;
+      border-top-color: #6366f1;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Resume Tailor</h1>
+    <p class="subtitle">Paste a job description to check your fit score. If it's 6.5 or higher, you can generate a tailored PDF resume.</p>
+
+    <label for="jd">Job Description</label>
+    <textarea id="jd" placeholder="Paste the full job description here..."></textarea>
+
+    <button id="scoreBtn" onclick="checkScore()">Check Fit Score</button>
+
+    <div id="status"></div>
+  </div>
+
+  <script>
+    let lastJD = "";
+    let lastFitScore = 0;
+    let lastAtsScore = 0;
+    let lastFitSummary = "";
+    let lastAtsSummary = "";
+
+    async function checkScore() {
+      const jd = document.getElementById("jd").value.trim();
+      if (!jd) { showStatus("error", "Please paste a job description first."); return; }
+
+      lastJD = jd;
+      setLoading("Evaluating fit against your resume…");
+      document.getElementById("scoreBtn").disabled = true;
+
+      try {
+        const res = await fetch("/score", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ job_description: jd }),
+        });
+        const data = await res.json();
+        if (data.error) { showStatus("error", "Error: " + data.error); return; }
+
+        lastFitScore = data.fit_score;
+        lastAtsScore = data.ats_score;
+        lastFitSummary = data.fit_summary;
+        lastAtsSummary = data.ats_summary;
+        const pass = data.fit_score >= 6.5;
+        const statusClass = pass ? "score-pass" : "score-fail";
+        const label = pass ? "Strong Fit — Resume tailoring available" : "Weak Fit — Below tailoring threshold (6.5)";
+
+        const tailorButton = pass
+          ? `<div class="action-row">
+               <button class="tailor-btn" onclick="tailorResume()">Tailor &amp; Generate PDF</button>
+               <button class="reset-btn" onclick="reset()">Try Another</button>
+             </div>`
+          : `<div class="action-row">
+               <button class="reset-btn" onclick="reset()">Try Another Job</button>
+             </div>`;
+
+        document.getElementById("status").className = statusClass;
+        document.getElementById("status").style.display = "block";
+        document.getElementById("status").innerHTML = `
+          <div style="display:flex;gap:1.5rem;margin-bottom:0.75rem">
+            <div>
+              <div class="score-label" style="margin-bottom:0.25rem">Fit Score</div>
+              <div class="score-display" style="margin-bottom:0.25rem">
+                <span class="score-number">${data.fit_score.toFixed(1)}</span>
+                <span class="score-denom">/ 10</span>
+              </div>
+              <div class="score-summary" style="margin-bottom:0">${data.fit_summary}</div>
+            </div>
+            <div style="width:1px;background:#2d3148;flex-shrink:0"></div>
+            <div>
+              <div class="score-label" style="margin-bottom:0.25rem">ATS Score</div>
+              <div class="score-display" style="margin-bottom:0.25rem">
+                <span class="score-number">${data.ats_score.toFixed(1)}</span>
+                <span class="score-denom">/ 10</span>
+              </div>
+              <div class="score-summary" style="margin-bottom:0">${data.ats_summary}</div>
+            </div>
+          </div>
+          <div class="score-label" style="margin-bottom:0.75rem">${label}</div>
+          ${tailorButton}
+        `;
+      } catch (err) {
+        showStatus("error", "Unexpected error: " + err.message);
+      } finally {
+        document.getElementById("scoreBtn").disabled = false;
+      }
+    }
+
+    async function tailorResume() {
+      setLoading("Tailoring your resume and scoring the result… this may take 20–30 seconds.");
+
+      try {
+        const res = await fetch("/tailor", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ job_description: lastJD, original_fit: lastFitScore, original_ats: lastAtsScore, fit_summary: lastFitSummary, ats_summary: lastAtsSummary }),
+        });
+        const data = await res.json();
+
+        if (data.error) {
+          showStatus("error", "Error: " + data.error);
+          return;
+        }
+
+        const meaningful = data.meaningful;
+        const noteClass = meaningful ? "good" : "warn";
+        const fitGood = data.fit_improvement >= 1.5;
+        const atsGood = data.ats_improvement >= 1.5;
+        const noteText = meaningful
+          ? `Meaningful improvement achieved — this resume is stronger for this role.`
+          : `Modest improvement only. The tailored resume is still your best option, but the fit ceiling may be limited by the role requirements versus your background.`;
+
+        function comparisonBlock(label, orig, tailored, improvement) {
+          const good = improvement >= 1.5;
+          return `
+            <div>
+              <div class="label" style="font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#64748b;margin-bottom:0.4rem">${label}</div>
+              <div style="display:flex;align-items:center;gap:0.75rem">
+                <div style="text-align:center">
+                  <div style="font-size:0.7rem;color:#64748b">Original</div>
+                  <div style="font-size:1.6rem;font-weight:800;color:#94a3b8">${orig.toFixed(1)}</div>
+                </div>
+                <div style="font-size:1.2rem;color:${good ? '#4ade80' : '#fbbf24'}">→</div>
+                <div style="text-align:center">
+                  <div style="font-size:0.7rem;color:#64748b">Tailored</div>
+                  <div style="font-size:1.6rem;font-weight:800;color:${good ? '#4ade80' : '#fbbf24'}">${tailored.toFixed(1)}</div>
+                </div>
+                <div style="font-size:0.85rem;color:${good ? '#4ade80' : '#fbbf24'};font-weight:600">+${improvement.toFixed(1)}</div>
+              </div>
+            </div>`;
+        }
+
+        document.getElementById("status").className = "success";
+        document.getElementById("status").innerHTML = `
+          <div class="score-comparison">
+            ${comparisonBlock("Fit Score", data.original_fit, data.tailored_fit, data.fit_improvement)}
+            <div style="width:1px;background:#2d3148;flex-shrink:0"></div>
+            ${comparisonBlock("ATS Score", data.original_ats, data.tailored_ats, data.ats_improvement)}
+          </div>
+          <div class="improvement-note ${noteClass}">${noteText}</div>
+          <div class="action-row">
+            <a class="download-link" href="/download/${data.pdf_filename}">Download PDF</a>
+            <button class="reset-btn" onclick="reset()">Try Another Job</button>
+          </div>
+        `;
+      } catch (err) {
+        showStatus("error", "Unexpected error: " + err.message);
+      }
+    }
+
+    function reset() {
+      document.getElementById("jd").value = "";
+      document.getElementById("status").style.display = "none";
+      lastJD = "";
+      lastFitScore = 0;
+      lastAtsScore = 0;
+      lastFitSummary = "";
+      lastAtsSummary = "";
+    }
+
+    function setLoading(msg) {
+      const status = document.getElementById("status");
+      status.className = "loading";
+      status.innerHTML = `<div class="spinner"></div><span>${msg}</span>`;
+      status.style.display = "flex";
+    }
+
+    function showStatus(type, html) {
+      const status = document.getElementById("status");
+      status.className = type;
+      status.innerHTML = html;
+      status.style.display = "block";
+    }
+  </script>
+</body>
+</html>
